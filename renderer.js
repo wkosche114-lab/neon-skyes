@@ -195,14 +195,24 @@ class DomeRenderer {
 
   resize() {
     const {canvas,gl} = this;
-    const scale = Math.min(window.devicePixelRatio || 1, 1.6, 1600/canvas.clientWidth);
-    const width = Math.max(1,Math.round(canvas.clientWidth*scale));
-    const height = Math.max(1,Math.round(canvas.clientHeight*scale));
+    // Keep a landscape drawing buffer on touch devices. Some WebKit
+    // compositors lose the WebGL layer if its backing size changes on rotation.
+    // Project for the actual CSS aspect, including portrait setup and safe areas.
+    const w = Math.max(1,canvas.clientWidth), h = Math.max(1,canvas.clientHeight);
+    const touch = navigator.maxTouchPoints > 0 || matchMedia("(pointer: coarse)").matches;
+    if (touch && this.bufferReady) return w/h;
+    const long = touch ? Math.max(w,h) : w;
+    const short = touch ? Math.min(w,h) : h;
+    const scale = Math.min(window.devicePixelRatio || 1,1.6,1600/long);
+    const width = Math.max(1,Math.round(long*scale));
+    const height = Math.max(1,Math.round(short*scale));
     if (canvas.width !== width || canvas.height !== height) {
-      canvas.width = width; canvas.height = height;
+      canvas.width = width;
+      canvas.height = height;
       gl.viewport(0,0,width,height);
     }
-    return width/height;
+    this.bufferReady = true;
+    return w/h;
   }
 
   render(race,course) {

@@ -2,7 +2,7 @@
 
 const scope = self.registration.scope;
 const cachePrefix = "neon-skyes:" + scope + ":";
-const cacheName = cachePrefix + "66de92ce5ac0a97c";
+const cacheName = cachePrefix + "31aafd2ce7896b4f";
 const files = [
   "app.webmanifest",
   "engine.js",
