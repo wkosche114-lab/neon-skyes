@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="neon-version" content="0.16.0 (17)">
+  <meta name="theme-color" content="#061521">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Neon SKYES">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="manifest" href="app.webmanifest">
+  <link rel="apple-touch-icon" href="icon-180.png">
+  <link rel="icon" href="icon-192.png">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="home.css">
+  <script defer src="home.js"></script>
+  <script defer src="terrain-demo.js"></script>
+  <script src="engine.js" defer></script>
+  <script src="geometry.js" defer></script>
+  <script src="renderer.js" defer></script>
+  <script src="race-feedback.js" defer></script>
+  <script src="game.js" defer></script>
+  <title>Neon SKYES</title>
+</head>
+<body>
+<main id="game">
+  <canvas id="flight" aria-label="Dome Air Race flight view"></canvas>
+  <section id="loader" class="plate" role="status">
+    <img width="72" height="72" src="icon-180.png" alt="">
+    <h1>Neon SKYES</h1>
+    <p id="load-step">Loading Dome Air Race…</p>
+    <button id="retry-load" hidden>Try again</button>
+  </section>
+
+  <section id="yard" hidden aria-label="Salvage Yard">
+    <header class="yard-header plate">
+      <div><small>NEON SKYES</small><h1>Dome Air Race</h1></div>
+      <div class="yard-actions">
+        <button id="demo-launch">AI Terrain Demo</button>
+        <button id="install-help" hidden>Install</button>
+        <button id="light">Night</button>
+      </div>
+    </header>
+    <aside class="yard-info plate">
+      <canvas id="yard-map" width="140" height="140" aria-label="Dome course map"></canvas>
+      <div>
+        <small>Clockwise</small>
+        <div>8 gates · <span id="distance"></span></div>
+        <div>You, Mookie, Peanut and BooBoo</div>
+      </div>
+    </aside>
+    <section class="yard-setup plate" aria-label="Race setup">
+      <small>SALVAGE YARD</small>
+      <h2 id="ready">Rebuild your Sunlark</h2>
+      <div id="repair-controls" class="rows" aria-label="Airframe parts">
+        <button id="part-0"><span>Propeller</span><strong>Fit</strong></button>
+        <button id="part-1"><span>Rudder</span><strong>Fit</strong></button>
+        <button id="part-2"><span>Wheels</span><strong>Fit</strong></button>
+      </div>
+      <div id="era-row" class="choice" hidden><label for="era">Aircraft</label>
+        <select id="era">
+          <option value="0">Sunlark</option><option value="1">Spitfire</option>
+          <option value="2">F-14</option><option value="3">F-22 Raptor</option>
+          <option value="4">AK Icarus</option>
+        </select>
+      </div>
+      <div class="choice"><label for="laps">Laps</label>
+        <select id="laps"><option>1</option><option>3</option><option>5</option><option>7</option><option>9</option></select>
+      </div>
+      <button id="setup-assist">Assist On</button>
+      <button id="start" class="gold" disabled>Fit all three parts</button>
+      <button id="exit-game">Exit Game</button>
+    </section>
+  </section>
+
+  <section id="hud" hidden aria-label="Flight instruments">
+    <div class="left-tools">
+      <div class="plate status">
+        <div><small id="lap"></small> <strong id="fps">— FPS</strong></div>
+        <b id="place"></b>
+      </div>
+      <canvas id="radar" class="plate" width="180" height="180" aria-label="Race radar"></canvas>
+      <button id="scores-switch">Scores</button>
+    </div>
+    <div class="gate-stack">
+      <div class="plate progress"><b id="gate"></b><progress id="race-progress" max="1" value="0"></progress></div>
+      <strong id="notice" class="plate" aria-live="polite" hidden></strong>
+    </div>
+    <div class="right-tools">
+      <div class="camera"><button id="view">Chase</button><button id="pause" aria-label="Pause">Ⅱ</button></div>
+      <button id="assist">Assist On</button>
+      <button id="fork" hidden></button>
+      <button id="target">Target View</button>
+      <button id="return-view" hidden>Pilot View</button>
+      <button id="gun">Hold Gun</button>
+    </div>
+    <div class="power plate">
+      <label for="throttle">PWR</label><input id="throttle" type="range" min="0" max="100" value="72">
+      <strong id="power-percent">72%</strong>
+    </div>
+    <div class="flight-stats plate">
+      <small id="hull">HULL 100%</small><b id="attitude"></b><small id="seat"></small>
+    </div>
+    <div id="sight" class="sight" aria-hidden="true" hidden></div>
+    <div id="stick" aria-hidden="true" hidden><i></i></div>
+    <div id="scoreboard" class="plate" hidden>
+      <table>
+        <caption>Race Scores</caption>
+        <thead><tr><th>Pilot</th><th>Laps</th><th>Contacts</th><th>Misses</th><th>Finish</th></tr></thead>
+        <tbody id="scores"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="pause-panel" class="dialog plate" hidden aria-label="Pause menu">
+    <h2>Race Paused</h2>
+    <div class="rows">
+      <button id="resume" class="gold">Resume</button>
+      <button id="pause-assist">Assist On</button>
+      <button id="motion">Tilt Off</button>
+      <button id="zero">Recenter Tilt</button>
+      <button id="sound">Sound On</button>
+      <button id="back">Return to Salvage Yard</button>
+    </div>
+    <small id="motion-status" aria-live="polite"></small>
+  </section>
+  <section id="results" class="dialog plate" hidden aria-label="Race results">
+    <h2 id="result-title"></h2><p id="result-time"></p>
+    <div class="rows">
+      <button id="again" class="gold">Race Again</button>
+      <button id="result-scores">Show Scores</button>
+      <button id="result-feedback">Leave Feedback</button>
+      <button id="result-back">Return to Salvage Yard</button>
+    </div>
+  </section>
+  <section id="feedback" class="dialog plate" hidden aria-labelledby="feedback-title">
+    <header class="feedback-header">
+      <h2 id="feedback-title" tabindex="-1">Race Feedback</h2>
+      <div class="feedback-navigation">
+        <button id="feedback-new" type="button">New Report</button>
+        <button id="feedback-back" type="button">Back</button>
+      </div>
+    </header>
+    <form id="feedback-form">
+      <div class="feedback-topic">
+        <label for="feedback-kind">Type</label>
+        <select id="feedback-kind">
+          <option value="bug">Bug report</option>
+          <option value="comment">Comment</option>
+          <option value="suggestion">Suggestion</option>
+        </select>
+      </div>
+      <label for="feedback-message">Your feedback</label>
+      <textarea id="feedback-message" rows="4" maxlength="2000" required aria-describedby="feedback-hint"></textarea>
+      <p id="feedback-hint"></p>
+      <details id="feedback-details">
+        <summary>Race details included</summary>
+        <p id="feedback-context"></p>
+      </details>
+      <div class="feedback-actions">
+        <button type="submit">Save on Device</button>
+        <button id="feedback-share" class="gold" type="button">Share Report</button>
+      </div>
+      <p id="feedback-status" role="status"></p>
+    </form>
+    <section id="saved-feedback" hidden aria-labelledby="saved-feedback-title">
+      <h3 id="saved-feedback-title">Saved Reports</h3>
+      <ol id="saved-feedback-list"></ol>
+    </section>
+  </section>
+  <section id="exit-panel" class="dialog plate" hidden aria-label="Flight deck">
+    <small>NEON SKYES</small><h2>Flight Deck</h2>
+    <button id="return-to-yard" class="gold">Dome Air Race</button>
+    <button id="demo-deck">AI Terrain Demo</button>
+    <a href="https://neonskyes.expertctf.org/">Pilot’s Guide</a>
+    <a href="https://neonskyes.expertctf.org/?video=victory">Watch the 32-pilot AI battle</a>
+    <small id="offline-state" role="status"></small>
+  </section>
+  <div id="rotate" class="plate">Turn your iPhone sideways to fly.</div>
+  <section id="demo" hidden aria-label="AI Terrain Demo">
+    <div id="demo-header" class="plate">
+      <div><b>AI Terrain Demo</b><strong id="demo-fps"></strong></div>
+      <button id="demo-pause">Pause</button>
+      <button id="demo-back">Back</button>
+    </div>
+    <canvas id="demo-radar" width="240" height="240" aria-label="Course and aircraft positions" class="plate"></canvas>
+    <div id="demo-focus" aria-hidden="true" hidden></div>
+    <div id="demo-bottom" class="plate">
+      <div id="demo-info"><b id="demo-stage"></b><span id="demo-speed"></span></div>
+      <div id="demo-pilots" role="group" aria-label="Follow a pilot">
+        <button>Mookie</button><button>Peanut</button><button>BooBoo</button>
+      </div>
+      <button id="demo-camera" aria-label="Switch camera"></button>
+    </div>
+  </section>
+
+</main>
+<dialog id="install-guide" aria-labelledby="install-title">
+  <form method="dialog">
+    <header>
+      <img src="icon-180.png" width="48" height="48" alt="">
+      <h2 id="install-title">Install Neon SKYES</h2>
+    </header>
+    <ol>
+      <li>Open this page in Safari on your iPhone.</li>
+      <li>Tap <strong>Share</strong>, then <strong>Add to Home Screen</strong>.</li>
+      <li>Turn on <strong>Open as Web App</strong> if shown and tap <strong>Add</strong>.</li>
+    </ol>
+    <p>Open the new icon while connected to Wi-Fi. Once the game is saved, you can race offline.</p>
+    <button class="gold" autofocus>Done</button>
+  </form>
+</dialog>
+
+</body>
+</html>
+
+
+
